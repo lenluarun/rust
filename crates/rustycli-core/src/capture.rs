@@ -143,12 +143,21 @@ fn render(
         _ => input.visit(emit),
     }
 }
+/// Measurements and child exit status of a completed captured run.
+pub struct Outcome {
+    /// Shell-compatible exit status.
+    pub code: i32,
+    /// Estimated input tokens.
+    pub before: u64,
+    /// Estimated emitted tokens.
+    pub after: u64,
+}
 /// Capture both pipes concurrently, then filter using the actual exit status.
 pub async fn run(
     child: &mut Child,
-    profile: &Profile,
-    emit: impl FnMut(Stream, &[u8]) -> io::Result<()>,
-) -> io::Result<i32> {
+    profile: Option<&Profile>,
+    mut emit: impl FnMut(Stream, &[u8]) -> io::Result<()>,
+) -> io::Result<Outcome> {
     let mut out = child
         .stdout
         .take()
@@ -157,19 +166,38 @@ pub async fn run(
         .stderr
         .take()
         .ok_or_else(|| invalid("stderr pipe required"))?;
-    let mut journal = Journal::new()?;
+    let mut journal = profile.map(|_| Journal::new()).transpose()?;
+    let mut before = crate::tokens::ByteCounter::default();
+    let mut after = crate::tokens::ByteCounter::default();
+    let mut deliver = |s, b: &[u8]| {
+        after.add(s, b);
+        emit(s, b)
+    };
+    let mut receive = |s, b: &[u8]| {
+        before.add(s, b);
+        match journal.as_mut() {
+            Some(j) => j.append(s, b),
+            None => deliver(s, b),
+        }
+    };
     let pump = async {
         let (mut a, mut b) = ([0; CHUNK], [0; CHUNK]);
         let (mut out_open, mut err_open) = (true, true);
         while out_open || err_open {
             tokio::select! {
-                n=out.read(&mut a),if out_open=>{let n=n?;if n==0{out_open=false}else{journal.append(Stream::Out,&a[..n])?;}}
-                n=err.read(&mut b),if err_open=>{let n=n?;if n==0{err_open=false}else{journal.append(Stream::Err,&b[..n])?;}}
+                n=out.read(&mut a),if out_open=>{let n=n?;if n==0{out_open=false}else{receive(Stream::Out,&a[..n])?;}}
+                n=err.read(&mut b),if err_open=>{let n=n?;if n==0{err_open=false}else{receive(Stream::Err,&b[..n])?;}}
             }
         }
         Ok::<_, io::Error>(())
     };
     let (code, ()) = tokio::try_join!(runner::wait(child), pump)?;
-    render(&mut journal, profile, code != 0, emit)?;
-    Ok(code)
+    if let (Some(mut journal), Some(profile)) = (journal, profile) {
+        render(&mut journal, profile, code != 0, deliver)?;
+    }
+    Ok(Outcome {
+        code,
+        before: before.total(),
+        after: after.total(),
+    })
 }

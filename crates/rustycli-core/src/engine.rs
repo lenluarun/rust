@@ -319,7 +319,7 @@ fn budget<'a>(
     emit: &'a mut Sink<'a>,
 ) -> impl FnMut(Line) -> io::Result<()> + 'a {
     move |line| {
-        let tokens = (line.text.chars().count() + 1).div_ceil(4);
+        let tokens = line.text.chars().count() / 4 + 1;
         if line.protected || used.saturating_add(tokens) <= limit.saturating_sub(12) {
             *used = used.saturating_add(tokens);
             emit(line)
