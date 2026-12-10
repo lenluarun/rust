@@ -6,7 +6,7 @@ use std::{
     collections::BTreeMap,
     ffi::OsStr,
     fs::{self, OpenOptions},
-    io::{self, BufRead, BufReader, Write},
+    io::{self, BufRead, BufReader, Seek, SeekFrom, Write},
     path::PathBuf,
     time::{Duration, SystemTime},
 };
@@ -85,7 +85,9 @@ impl StatsStore for JsonLog {
             fs::create_dir_all(dir)?;
         }
         let mut options = OpenOptions::new();
-        options.append(true).create(true);
+        // Windows file locking requires a generic read/write handle.
+        // Seeking under the exclusive lock serializes concurrent appends.
+        options.read(true).write(true).create(true).truncate(false);
         #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
@@ -95,7 +97,12 @@ impl StatsStore for JsonLog {
         FileExt::lock_exclusive(&file)?;
         let mut bytes = serde_json::to_vec(record)?;
         bytes.push(b'\n');
-        file.write_all(&bytes)
+        let original_len = file.seek(SeekFrom::End(0))?;
+        if let Err(e) = file.write_all(&bytes) {
+            file.set_len(original_len)?;
+            return Err(e);
+        }
+        Ok(())
     }
     fn report(&self) -> io::Result<Report> {
         let mut report = Report::default();

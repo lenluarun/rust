@@ -41,3 +41,21 @@ fn unicode_split_across_reads() {
     }
     assert_eq!(c.total(), Estimator.count("é🌳abc") as u64);
 }
+#[test]
+fn concurrent_writers_append_complete_records() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("runs");
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            let path = path.clone();
+            scope.spawn(move || {
+                let log = JsonLog(path);
+                let row = Record::new(&Fixed, OsStr::new("demo"), 3, 2, Duration::ZERO);
+                for _ in 0..20 {
+                    log.append(&row).unwrap();
+                }
+            });
+        }
+    });
+    assert_eq!(JsonLog(path).report().unwrap().saved, 80);
+}
