@@ -76,3 +76,25 @@ fn protected_records_survive_every_window_position() {
         assert!(out.iter().any(|line| line == "ERROR original"));
     }
 }
+#[test]
+fn large_unterminated_line_replays_bytes_exactly() {
+    let mut bytes = vec![0xff; 90_000];
+    bytes.extend_from_slice(b"\nhello\n");
+    let mut out = vec![];
+    rustycli_core::capture::preview(bytes.as_slice(), &profile("{head=0}", 64), |_, b| {
+        out.extend_from_slice(b);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(out, bytes);
+}
+#[test]
+fn decodes_non_utf8_under_limit() {
+    let mut buf = vec![];
+    rustycli_core::capture::preview(&b"a\xffb"[..], &profile("", 64), |_, b| {
+        buf.extend_from_slice(b);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(buf, "a�b\n".as_bytes());
+}

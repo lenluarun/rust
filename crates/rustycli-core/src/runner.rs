@@ -32,6 +32,12 @@ impl CommandRunner for SystemRunner {
         let mut cmd = Command::new(path);
         cmd.args(args).kill_on_drop(true);
         if capture {
+            // Keep terminal readers in the foreground group. Piped CI children get
+            // their own group so an interrupt to the wrapper reaches descendants.
+            #[cfg(unix)]
+            if !std::io::IsTerminal::is_terminal(&std::io::stdin()) {
+                cmd.process_group(0);
+            }
             cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         }
         cmd.spawn().map_err(|err| {
@@ -46,10 +52,19 @@ impl CommandRunner for SystemRunner {
 /// Wait for a foreground child. Terminal interrupts reach its foreground group.
 /// The wrapper keeps waiting to collect the child's own interrupt status.
 pub async fn wait(child: &mut Child) -> io::Result<i32> {
+    #[cfg(unix)]
+    let child_group = child
+        .id()
+        .map(|id| nix::unistd::Pid::from_raw(id as i32))
+        .filter(|pid| nix::unistd::getpgid(Some(*pid)) == Ok(*pid));
     loop {
         tokio::select! {
             status = child.wait() => return status.map(exit_code),
-            result = tokio::signal::ctrl_c() => {result?;}
+            result = tokio::signal::ctrl_c() => {
+                result?;
+                #[cfg(unix)]
+                if let Some(group)=child_group {let _=nix::sys::signal::killpg(group,nix::sys::signal::Signal::SIGINT);}
+            }
         }
     }
 }

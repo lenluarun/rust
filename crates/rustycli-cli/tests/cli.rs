@@ -84,3 +84,30 @@ fn generated_shell_and_man_output() {
             .stdout(contains(expected));
     }
 }
+#[cfg(windows)]
+#[test]
+fn preserves_windows_exit_status() {
+    cargo_bin_cmd!("rustycli")
+        .args(["run", "--", "cmd.exe", "/D", "/C", "exit", "/B", "23"])
+        .assert()
+        .code(23);
+}
+#[cfg(unix)]
+#[test]
+fn filtering_preserves_failed_status_and_streams() {
+    let dir = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("rustycli")
+        .env("XDG_DATA_HOME", dir.path())
+        .args([
+            "run",
+            "--stats",
+            "--",
+            "sh",
+            "-c",
+            "printf 'ready\\n'; printf 'fatal: no input\\n' >&2; exit 42",
+        ])
+        .assert()
+        .code(42)
+        .stdout("ready\n")
+        .stderr(contains("fatal: no input\nrustycli:"));
+}

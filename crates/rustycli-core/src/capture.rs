@@ -9,7 +9,10 @@ use std::{
     io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write},
     panic::{catch_unwind, AssertUnwindSafe},
 };
-use tokio::{io::AsyncReadExt, process::Child};
+use tokio::{
+    io::{AsyncRead, AsyncReadExt},
+    process::Child,
+};
 
 const CHUNK: usize = 8192;
 const MAX_LINE: usize = 64 * 1024;
@@ -152,20 +155,26 @@ pub struct Outcome {
     /// Estimated emitted tokens.
     pub after: u64,
 }
+async fn read_pipe<R: AsyncRead + Unpin>(
+    pipe: &mut Option<R>,
+    buf: &mut [u8],
+) -> io::Result<usize> {
+    match pipe {
+        Some(pipe) => pipe.read(buf).await,
+        None => std::future::pending().await,
+    }
+}
 /// Capture both pipes concurrently, then filter using the actual exit status.
 pub async fn run(
     child: &mut Child,
     profile: Option<&Profile>,
     mut emit: impl FnMut(Stream, &[u8]) -> io::Result<()>,
 ) -> io::Result<Outcome> {
-    let mut out = child
-        .stdout
-        .take()
-        .ok_or_else(|| invalid("stdout pipe required"))?;
-    let mut err = child
-        .stderr
-        .take()
-        .ok_or_else(|| invalid("stderr pipe required"))?;
+    let mut out = child.stdout.take();
+    let mut err = child.stderr.take();
+    if out.is_none() || err.is_none() {
+        return Err(invalid("stdout and stderr pipes required"));
+    }
     let mut journal = profile.map(|_| Journal::new()).transpose()?;
     let mut before = crate::tokens::ByteCounter::default();
     let mut after = crate::tokens::ByteCounter::default();
@@ -181,19 +190,41 @@ pub async fn run(
         }
     };
     let pump = async {
-        let (mut a, mut b) = ([0; CHUNK], [0; CHUNK]);
-        let (mut out_open, mut err_open) = (true, true);
-        while out_open || err_open {
-            tokio::select! {
-                n=out.read(&mut a),if out_open=>{let n=n?;if n==0{out_open=false}else{receive(Stream::Out,&a[..n])?;}}
-                n=err.read(&mut b),if err_open=>{let n=n?;if n==0{err_open=false}else{receive(Stream::Err,&b[..n])?;}}
+        let (mut stdout_bytes, mut stderr_bytes) = ([0; CHUNK], [0; CHUNK]);
+        while out.is_some() || err.is_some() {
+            let (stream, bytes) = tokio::select! {
+                count = read_pipe(&mut out,&mut stdout_bytes) => (Stream::Out,&stdout_bytes[..count?]),
+                count = read_pipe(&mut err,&mut stderr_bytes) => (Stream::Err,&stderr_bytes[..count?]),
+            };
+            let close = if bytes.is_empty() {
+                true
+            } else {
+                match receive(stream, bytes) {
+                    Ok(()) => false,
+                    Err(e) if e.kind() == io::ErrorKind::BrokenPipe => true,
+                    Err(e) => return Err(e),
+                }
+            };
+            if close {
+                match stream {
+                    Stream::Out => {
+                        out.take();
+                    }
+                    Stream::Err => {
+                        err.take();
+                    }
+                }
             }
         }
         Ok::<_, io::Error>(())
     };
     let (code, ()) = tokio::try_join!(runner::wait(child), pump)?;
     if let (Some(mut journal), Some(profile)) = (journal, profile) {
-        render(&mut journal, profile, code != 0, deliver)?;
+        if let Err(e) = render(&mut journal, profile, code != 0, deliver) {
+            if e.kind() != io::ErrorKind::BrokenPipe {
+                return Err(e);
+            }
+        }
     }
     Ok(Outcome {
         code,

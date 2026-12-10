@@ -17,9 +17,17 @@ toml = "0.8"
 tempfile.workspace = true
 directories = "6"
 
-chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
 serde_json = "1"
 fs2 = "0.4"
 
 [dev-dependencies]
 insta = "1"
+criterion = { version = "0.5", default-features = false }
+
+[[bench]]
+name = "filtering"
+harness = false
+
+[target.'cfg(unix)'.dependencies]
+nix = {version="0.31", features=["signal"]}

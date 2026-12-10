@@ -57,11 +57,11 @@ impl Config {
             profiles: Vec::new(),
             stats: true,
         };
-        config.merge(STARTER)?;
+        config.merge(STARTER, false)?;
         for path in paths {
             match source.read(path) {
                 Ok(doc) => config
-                    .merge(&doc)
+                    .merge(&doc, true)
                     .map_err(|e| ConfigError::Invalid(format!("{}: {e}", path.display())))?,
                 Err(e) if e.kind() == io::ErrorKind::NotFound => (),
                 Err(e) => return Err(e.into()),
@@ -69,7 +69,7 @@ impl Config {
         }
         Ok(config)
     }
-    fn merge(&mut self, doc: &str) -> Result<(), ConfigError> {
+    fn merge(&mut self, doc: &str, validate_regexes: bool) -> Result<(), ConfigError> {
         let layer: Layer = toml::from_str(doc).map_err(|e| ConfigError::Invalid(format!("{e}")))?;
         if let Some(on) = layer.stats.enabled {
             self.stats = on;
@@ -86,7 +86,11 @@ impl Config {
                     p.name
                 )));
             }
-            Engine::new(&p, false).map_err(|e| ConfigError::Invalid(format!("{}: {e}", p.name)))?;
+            // Shipped expressions are compiled by the complete fixture suite.
+            if validate_regexes {
+                Engine::new(&p, false)
+                    .map_err(|e| ConfigError::Invalid(format!("{}: {e}", p.name)))?;
+            }
             self.profiles.retain(|existing| existing.name != p.name);
             self.profiles.push(p);
         }

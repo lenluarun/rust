@@ -1,0 +1,36 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release
+      - name: Export complete source listing
+        if: runner.os == 'Linux'
+        run: python3 scripts/source-listing.py > rustycli-source.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustycli-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            target/release/rustycli
+            target/release/rustycli.exe
+            rustycli-source.txt
+          if-no-files-found: error
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2

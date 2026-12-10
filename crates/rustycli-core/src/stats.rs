@@ -1,6 +1,5 @@
 //! Private, append-only local run statistics and UTC daily aggregates.
 use crate::profile::basename;
-use chrono::{DateTime, Utc};
 use fs2::FileExt;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -11,6 +10,7 @@ use std::{
     path::PathBuf,
     time::{Duration, SystemTime},
 };
+use time::OffsetDateTime;
 
 /// Wall-clock boundary for recording runs.
 pub trait Clock {
@@ -27,7 +27,8 @@ impl Clock for SystemClock {
 /// Only these fields are serialized. Command identity is an executable basename.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Record {
-    timestamp: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    timestamp: OffsetDateTime,
     command: String,
     before: u64,
     after: u64,
@@ -116,7 +117,7 @@ impl StatsStore for JsonLog {
             *report.commands.entry(r.command).or_default() += diff;
             *report
                 .days
-                .entry(r.timestamp.date_naive().to_string())
+                .entry(r.timestamp.date().to_string())
                 .or_default() += diff;
         }
         Ok(report)
