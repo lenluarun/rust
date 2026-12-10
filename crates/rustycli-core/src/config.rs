@@ -126,3 +126,19 @@ pub fn current() -> Result<Config, ConfigError> {
         .collect::<Vec<_>>();
     Config::load(&LocalFiles, &paths)
 }
+/// Atomically install the starter configuration. Existing files are preserved.
+pub fn init(global: bool) -> io::Result<PathBuf> {
+    use std::io::Write;
+    let path = if global {
+        global_path().ok_or_else(|| io::Error::other("user config directory unavailable"))?
+    } else {
+        PathBuf::from("./.rustycli.toml")
+    };
+    let dir = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(dir)?;
+    let mut temp = tempfile::NamedTempFile::new_in(dir)?;
+    temp.write_all(STARTER.as_bytes())?;
+    temp.as_file().sync_all()?;
+    temp.persist_noclobber(&path).map_err(|e| e.error)?;
+    Ok(path)
+}

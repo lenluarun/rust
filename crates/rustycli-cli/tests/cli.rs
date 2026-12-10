@@ -37,3 +37,50 @@ fn invalid_config_rejected_before_spawn() {
         .code(1)
         .stderr(contains(".rustycli.toml"));
 }
+#[test]
+fn starter_preview_and_user_profile() {
+    let dir = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("rustycli")
+        .current_dir(dir.path())
+        .arg("init")
+        .assert()
+        .success();
+    cargo_bin_cmd!("rustycli")
+        .current_dir(dir.path())
+        .arg("init")
+        .assert()
+        .failure();
+    std::fs::write(
+        dir.path().join(".rustycli.toml"),
+        "[[profiles]]\nname='custom'\nmatch=['demo']\nmax_output_tokens=80\nrules=[{head=1}]",
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("out"), "one\ntwo").unwrap();
+    cargo_bin_cmd!("rustycli")
+        .current_dir(dir.path())
+        .args(["test", "custom", "out"])
+        .assert()
+        .success()
+        .stdout("one\n");
+    cargo_bin_cmd!("rustycli")
+        .current_dir(dir.path())
+        .arg("profiles")
+        .assert()
+        .success()
+        .stdout(contains("custom\tdemo"));
+}
+#[test]
+fn generated_shell_and_man_output() {
+    for (args, expected) in [
+        (vec!["hook", "install", "bash"], "git()"),
+        (vec!["hook", "install", "fish"], "function git"),
+        (vec!["completions", "zsh"], "#compdef"),
+        (vec!["man"], ".TH"),
+    ] {
+        cargo_bin_cmd!("rustycli")
+            .args(args)
+            .assert()
+            .success()
+            .stdout(contains(expected));
+    }
+}

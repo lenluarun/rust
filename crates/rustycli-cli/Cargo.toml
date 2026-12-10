@@ -17,6 +17,9 @@ clap = { version = "4.5", features = ["derive"] }
 anyhow = "1"
 tokio.workspace = true
 
+clap_complete = "4"
+clap_mangen = "0.2"
+
 [dev-dependencies]
 assert_cmd = "2"
 predicates = "3"

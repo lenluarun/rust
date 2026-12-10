@@ -1,4 +1,7 @@
+mod branding;
+mod mascot;
 use anyhow::Result;
+use clap::CommandFactory;
 use clap::{Parser, Subcommand};
 use rustycli_core::runner::{self, CommandRunner, RunError, SystemRunner};
 use rustycli_core::stats::{JsonLog, Record, StatsStore, SystemClock};
@@ -8,6 +11,7 @@ use std::{
     ffi::OsString,
     io::{self, IsTerminal, Write},
 };
+use std::{fs::File, path::PathBuf};
 
 #[derive(Parser)]
 #[command(
@@ -22,6 +26,24 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Commands {
+    /// Write a starter configuration with all built-in profiles.
+    Init {
+        #[arg(long)]
+        global: bool,
+    },
+    /// List profiles and their command selectors.
+    Profiles,
+    /// Apply a named profile to a saved output file.
+    Test { profile: String, file: PathBuf },
+    /// Print shell integration snippets for review.
+    Hook {
+        #[command(subcommand)]
+        action: Hook,
+    },
+    /// Generate a shell completion script.
+    Completions { shell: clap_complete::Shell },
+    /// Print the roff manual page.
+    Man,
     /// Show net token savings per command and per UTC day.
     Report,
     /// Execute a program and preserve its exit status.
@@ -36,6 +58,17 @@ enum Commands {
         #[arg(last=true,required=true,num_args=1..)]
         command: Vec<OsString>,
     },
+}
+#[derive(Subcommand)]
+enum Hook {
+    /// Print command wrappers for a shell.
+    Install { shell: HookShell },
+}
+#[derive(Clone, clap::ValueEnum)]
+enum HookShell {
+    Bash,
+    Zsh,
+    Fish,
 }
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
@@ -55,6 +88,48 @@ async fn main() {
 }
 async fn execute(cli: Cli) -> Result<i32> {
     match cli.command {
+        Commands::Init { global } => {
+            println!("Created {}", config::init(global)?.display());
+            Ok(0)
+        }
+        Commands::Profiles => {
+            for p in config::current()?.profiles {
+                println!("{}\t{}", p.name, p.commands.join(", "));
+            }
+            Ok(0)
+        }
+        Commands::Test { profile, file } => {
+            let cfg = config::current()?;
+            capture::preview(
+                File::open(file)?,
+                cfg.select(Some(&profile), "", &[])?,
+                output,
+            )?;
+            Ok(0)
+        }
+        Commands::Completions { shell } => {
+            clap_complete::generate(shell, &mut Cli::command(), "rustycli", &mut io::stdout());
+            Ok(0)
+        }
+        Commands::Man => {
+            clap_mangen::Man::new(Cli::command()).render(&mut io::stdout())?;
+            Ok(0)
+        }
+        Commands::Hook {
+            action: Hook::Install { shell },
+        } => {
+            for tool in ["git", "cargo", "npm", "pytest", "docker"] {
+                match shell {
+                    HookShell::Bash | HookShell::Zsh => {
+                        println!("{tool}() {{ command rustycli run -- {tool} \"$@\"; }}")
+                    }
+                    HookShell::Fish => {
+                        println!("function {tool}\n    command rustycli run -- {tool} $argv\nend")
+                    }
+                }
+            }
+            Ok(0)
+        }
         Commands::Report => {
             let r = JsonLog::local()?.report()?;
             println!("Net estimated tokens saved  {}", r.saved);
@@ -94,7 +169,7 @@ async fn execute(cli: Cli) -> Result<i32> {
             };
             let start = Instant::now();
             let mut child = SystemRunner.spawn(&command[0], &command[1..], true)?;
-            let r = capture::run(&mut child, selected, output).await?;
+            let r = branding::run(&mut child, selected, output).await?;
             if stats {
                 eprintln!("rustycli: {} → {} estimated tokens", r.before, r.after);
             }
