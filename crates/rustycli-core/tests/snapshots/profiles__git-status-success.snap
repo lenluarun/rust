@@ -1,0 +1,7 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+On branch main
+Changes not staged for commit:
+        modified:   src/main.rs

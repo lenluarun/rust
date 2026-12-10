@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+#1 [internal] load build definition from Dockerfile
+#4 exporting to image

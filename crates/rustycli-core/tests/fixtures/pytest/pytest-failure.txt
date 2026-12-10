@@ -1,0 +1,3 @@
+FAILED tests/test_path.py::test_relative
+E   AssertionError: expected relative path
+tests/test_path.py:42: AssertionError

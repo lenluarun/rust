@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total

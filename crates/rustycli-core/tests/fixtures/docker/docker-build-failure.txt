@@ -1,0 +1,3 @@
+#4 ERROR: process exited with code 1
+Dockerfile:7
+ERROR: failed to solve: exit code: 1

@@ -1,0 +1,5 @@
+commit d641571ac9899993107af0bd5acc9f52d2b395ce
+Author: Fixture Builder <fixture@example.org>
+Date:   Tue Dec 8 12:00:00 2026 +0000
+
+    Fix path handling

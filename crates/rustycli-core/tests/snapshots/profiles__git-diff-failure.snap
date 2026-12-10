@@ -1,0 +1,5 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+error: Could not access src/absent.rs

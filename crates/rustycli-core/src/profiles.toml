@@ -5,5 +5,96 @@ enabled = true
 name = "generic"
 match = ["*"]
 max_output_tokens = 2048
-always_keep = ['(?i)\b(error|warning|panic|failed|traceback|fatal)\b', '^\s*(--> |at )']
+always_keep = ['(?i)\b(errors?|warnings?|panic(ked)?|failed|traceback|fatal)\b', '^\s*(--> |at )']
 rules = [{strip_ansi = true}, {dedupe_consecutive = true}, {head = 80, tail = 30}]
+
+[[profiles]]
+name = "git-status"
+match = ["git status"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^\s*\(use "git |^\s*$'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "git-diff"
+match = ["git diff"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^(index | )'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "git-log"
+match = ["git log"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^(Author:|Date:|\s*$)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "git-push"
+match = ["git push"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^(remote: (Enumerating|Counting|Compressing|Total)|Enumerating objects|Counting objects|Compressing objects|Writing objects|Receiving objects|Resolving deltas)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "git-pull"
+match = ["git pull"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^(remote: (Enumerating|Counting|Compressing|Total)|Enumerating objects|Counting objects|Compressing objects|Writing objects|Receiving objects|Resolving deltas)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "cargo-build"
+match = ["cargo build"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^\s*(Compiling |Checking |Downloading |Downloaded |Updating |Blocking waiting|Running unittests|test .+ \.\.\. ok$)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "cargo-test"
+match = ["cargo test"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^\s*(Compiling |Checking |Downloading |Downloaded |Updating |Blocking waiting|Running unittests|test .+ \.\.\. ok$)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "cargo-clippy"
+match = ["cargo clippy"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^\s*(Compiling |Checking |Downloading |Downloaded |Updating |Blocking waiting|Running unittests|test .+ \.\.\. ok$)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "npm-install"
+match = ["npm install"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^npm (http|timing|sill|verbose)|^\s*run .npm fund.|^\d+ packages are looking for funding'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "npm-test"
+match = ["npm test"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^\s*(PASS |✓|√)'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "pytest"
+match = ["pytest"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^platform |^plugins:|^cachedir:|^collecting | PASSED\s'}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "docker-build"
+match = ["docker build"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {drop_lines_matching = '^#\d+ (transferring |DONE |CACHED$)|^\s*---> '}, {dedupe_consecutive = true}]
+
+[[profiles]]
+name = "docker-ps"
+match = ["docker ps"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(errors?|warnings?|panic(?:ked)?|failed|failure|traceback|fatal|exception|conflict|rejected)\b', '^\s*(--> |at |File "|[0-9]+ \|)', '^E\s+']
+rules = [{strip_ansi = true}, {head = 12, tail = 4}, {dedupe_consecutive = true}]

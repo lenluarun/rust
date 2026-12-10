@@ -1,0 +1,5 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+error during connect: daemon unavailable

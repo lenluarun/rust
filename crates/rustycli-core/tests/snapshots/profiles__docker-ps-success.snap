@@ -1,0 +1,20 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+CONTAINER ID   IMAGE          COMMAND       STATUS          NAMES
+000000000000   nginx:alpine   "nginx -g"    Up 2 hours      web-0
+000000000001   nginx:alpine   "nginx -g"    Up 2 hours      web-1
+000000000002   nginx:alpine   "nginx -g"    Up 2 hours      web-2
+000000000003   nginx:alpine   "nginx -g"    Up 2 hours      web-3
+000000000004   nginx:alpine   "nginx -g"    Up 2 hours      web-4
+000000000005   nginx:alpine   "nginx -g"    Up 2 hours      web-5
+000000000006   nginx:alpine   "nginx -g"    Up 2 hours      web-6
+000000000007   nginx:alpine   "nginx -g"    Up 2 hours      web-7
+000000000008   nginx:alpine   "nginx -g"    Up 2 hours      web-8
+000000000009   nginx:alpine   "nginx -g"    Up 2 hours      web-9
+00000000000a   nginx:alpine   "nginx -g"    Up 2 hours      web-10
+00000000001c   nginx:alpine   "nginx -g"    Up 2 hours      web-28
+00000000001d   nginx:alpine   "nginx -g"    Up 2 hours      web-29
+00000000001e   nginx:alpine   "nginx -g"    Up 2 hours      web-30
+00000000001f   nginx:alpine   "nginx -g"    Up 2 hours      web-31

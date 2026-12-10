@@ -1,0 +1,6 @@
+PASS test/parse-options.test.js
+  ✓ retains an argument containing spaces (4 ms)
+  ✓ keeps empty argument lists (2 ms)
+  ✓ accepts repeated options (5 ms)
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total

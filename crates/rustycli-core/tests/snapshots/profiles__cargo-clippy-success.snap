@@ -1,0 +1,5 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.42s

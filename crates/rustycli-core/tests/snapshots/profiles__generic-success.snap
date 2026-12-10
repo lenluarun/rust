@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+Synchronizing local index
+Index ready

@@ -1,0 +1,7 @@
+Enumerating objects: 12, done.
+Counting objects: 100% (12/12), done.
+Compressing objects: 100% (7/7), done.
+Writing objects: 100% (8/8), 1.23 KiB | 1.23 MiB/s, done.
+Updating c5782ac..08abce1
+Fast-forward
+ src/lib.rs | 2 +-

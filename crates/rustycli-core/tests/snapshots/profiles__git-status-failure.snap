@@ -1,0 +1,5 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+fatal: not a git repository (or any of the parent directories): .git

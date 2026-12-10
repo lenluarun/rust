@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+ERROR: invalid input
+src/index.rs:10

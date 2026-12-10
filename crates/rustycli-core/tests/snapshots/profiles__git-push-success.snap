@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+To example.org:team/app.git
+   c5782ac..08abce1  main -> main

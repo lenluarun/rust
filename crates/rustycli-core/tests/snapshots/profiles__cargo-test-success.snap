@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored

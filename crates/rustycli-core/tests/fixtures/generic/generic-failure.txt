@@ -1,0 +1,2 @@
+ERROR: invalid input
+src/index.rs:10

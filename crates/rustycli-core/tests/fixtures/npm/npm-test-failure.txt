@@ -1,0 +1,3 @@
+FAIL test/parser.test.js
+Error: expected 1 to equal 2
+    at test/parser.test.js:7:12

@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+================ test session starts ================
+================= 2 passed in 0.04s =================

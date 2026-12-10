@@ -1,0 +1,10 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 736a19c..491c883 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -2,4 +2,4 @@
+     // Load the application settings from the active directory.
+     let settings = Config::load_from_directory(&path)?;
+-    initialize();
++    initialize(settings);
+     // Keep the worker active until the shutdown signal arrives.

@@ -1,0 +1,7 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+Updating c5782ac..08abce1
+Fast-forward
+ src/lib.rs | 2 +-

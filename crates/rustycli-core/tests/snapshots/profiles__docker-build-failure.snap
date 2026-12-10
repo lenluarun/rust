@@ -1,0 +1,7 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+#4 ERROR: process exited with code 1
+Dockerfile:7
+ERROR: failed to solve: exit code: 1

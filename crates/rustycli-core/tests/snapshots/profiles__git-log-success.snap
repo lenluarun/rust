@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+commit d641571ac9899993107af0bd5acc9f52d2b395ce
+    Fix path handling

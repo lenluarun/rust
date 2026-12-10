@@ -1,0 +1,8 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 425B done
+#1 DONE 0.0s
+#2 transferring context: 12.35kB done
+#2 DONE 0.1s
+#3 CACHED
+#4 exporting to image
+#4 DONE 0.0s

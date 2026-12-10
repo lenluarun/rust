@@ -1,0 +1,6 @@
+   Checking proc-macro2 v1.0.95
+   Checking unicode-ident v1.0.18
+   Checking quote v1.0.40
+   Checking syn v2.0.101
+   Checking sample v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.42s

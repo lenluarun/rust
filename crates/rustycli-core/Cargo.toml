@@ -16,3 +16,6 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 tempfile.workspace = true
 directories = "6"
+
+[dev-dependencies]
+insta = "1"

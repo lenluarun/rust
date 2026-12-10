@@ -1,0 +1,3 @@
+Enumerating objects: 12, done.
+Counting objects: 100% (12/12), done.
+error: remote rejected the update

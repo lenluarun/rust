@@ -1,0 +1,6 @@
+npm http fetch GET 200 https://registry.npmjs.org/minimist 37ms (cache hit)
+npm timing reify:unpack Completed in 79ms
+added 17 packages, and audited 18 packages in 1s
+3 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities

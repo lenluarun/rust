@@ -1,0 +1,11 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+   Checking syn v2.0.101
+   Checking sample v0.1.0
+error[E0308]: mismatched types
+ --> src/main.rs:4:10
+  |
+4 |     work(1);
+  |          ^ expected bool, found integer

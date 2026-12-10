@@ -1,0 +1,6 @@
+---
+source: crates/rustycli-core/tests/profiles.rs
+expression: out
+---
+npm error code ERESOLVE
+npm error unable to resolve dependency tree
