@@ -67,3 +67,36 @@ pub fn exit_code(status: ExitStatus) -> i32 {
         status.code().unwrap_or(1)
     }
 }
+/// Identify common foreground commands that use a terminal, pager, editor, or prompt.
+pub fn interactive(name: &str, args: &[OsString]) -> bool {
+    let first = args.first().and_then(|s| s.to_str()).unwrap_or("");
+    match name {
+        "ssh" | "sudo" | "vim" | "nvim" | "vi" | "less" | "more" | "top" | "nano" | "man"
+        | "fzf" => true,
+        "git" => matches!(
+            first,
+            "commit"
+                | "rebase"
+                | "add"
+                | "log"
+                | "diff"
+                | "push"
+                | "pull"
+                | "fetch"
+                | "clone"
+                | "mergetool"
+        ),
+        "cargo" => first == "run",
+        "docker" => args.iter().any(|s| {
+            s.to_str().is_some_and(|s| {
+                s == "--interactive"
+                    || s == "--tty"
+                    || s.starts_with('-') && !s.starts_with("--") && s.contains('i')
+            })
+        }),
+        "bash" | "sh" | "zsh" | "fish" | "python" | "python3" | "node" | "pwsh" => {
+            args.is_empty() || args.iter().any(|s| s == "-i")
+        }
+        _ => false,
+    }
+}

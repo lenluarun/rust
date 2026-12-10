@@ -26,3 +26,14 @@ fn preserves_bytes_and_status() {
         .stdout("out")
         .stderr("err");
 }
+#[test]
+fn invalid_config_rejected_before_spawn() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join(".rustycli.toml"), "[[bad").unwrap();
+    cargo_bin_cmd!("rustycli")
+        .current_dir(dir.path())
+        .args(["run", "--", "unused"])
+        .assert()
+        .code(1)
+        .stderr(contains(".rustycli.toml"));
+}

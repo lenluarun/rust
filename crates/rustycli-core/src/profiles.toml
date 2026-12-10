@@ -1,0 +1,9 @@
+[stats]
+enabled = true
+
+[[profiles]]
+name = "generic"
+match = ["*"]
+max_output_tokens = 2048
+always_keep = ['(?i)\b(error|warning|panic|failed|traceback|fatal)\b', '^\s*(--> |at )']
+rules = [{strip_ansi = true}, {dedupe_consecutive = true}, {head = 80, tail = 30}]

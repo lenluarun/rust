@@ -1,7 +1,11 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use rustycli_core::runner::{self, CommandRunner, RunError, SystemRunner};
-use std::ffi::OsString;
+use rustycli_core::{capture, config, engine::Stream, profile::basename};
+use std::{
+    ffi::OsString,
+    io::{self, IsTerminal, Write},
+};
 
 #[derive(Parser)]
 #[command(
@@ -20,6 +24,8 @@ enum Commands {
     Run {
         #[arg(long)]
         raw: bool,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(last=true,required=true,num_args=1..)]
         command: Vec<OsString>,
     },
@@ -42,9 +48,32 @@ async fn main() {
 }
 async fn execute(cli: Cli) -> Result<i32> {
     match cli.command {
-        Commands::Run { command, .. } => {
-            let mut child = SystemRunner.spawn(&command[0], &command[1..], false)?;
-            Ok(runner::wait(&mut child).await?)
+        Commands::Run {
+            command,
+            raw,
+            profile,
+        } => {
+            let name = basename(&command[0]);
+            let passthrough =
+                raw || io::stdin().is_terminal() && runner::interactive(&name, &command[1..]);
+            if passthrough {
+                let mut child = SystemRunner.spawn(&command[0], &command[1..], false)?;
+                return Ok(runner::wait(&mut child).await?);
+            }
+            let cfg = config::current()?;
+            let selected = cfg.select(profile.as_deref(), &name, &command[1..])?;
+            let mut child = SystemRunner.spawn(&command[0], &command[1..], true)?;
+            Ok(capture::run(&mut child, selected, output).await?)
         }
+    }
+}
+fn output(s: Stream, b: &[u8]) -> io::Result<()> {
+    match s {
+        Stream::Out => {
+            let mut w = io::stdout().lock();
+            w.write_all(b)?;
+            w.flush()
+        }
+        Stream::Err => io::stderr().lock().write_all(b),
     }
 }
