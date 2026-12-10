@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/rustycli-core", "crates/rustycli-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Lenlu Groups"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lenluarun/rust"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt", "macros", "process", "io-util", "signal", "time"] }
+tempfile = "3"
