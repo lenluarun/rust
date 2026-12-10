@@ -1,5 +1,6 @@
 //! Bounded, ordered line filtering with diagnostic protection.
 use crate::profile::{Operation, Profile, Rule};
+use crate::tokens::{Estimator, TokenCounter};
 use regex::{Regex, RegexSet};
 use std::{collections::VecDeque, io, sync::LazyLock};
 use thiserror::Error;
@@ -171,6 +172,7 @@ fn pipeline(stages: &mut [Box<dyn Filter>], l: Line, emit: &mut Sink) -> io::Res
 }
 /// Compiled one-run pipeline. Feed complete lines and call `finish` once.
 pub struct Engine {
+    counter: Box<dyn TokenCounter>,
     keep: RegexSet,
     stages: Vec<Box<dyn Filter>>,
     limit: usize,
@@ -185,6 +187,14 @@ pub struct Engine {
 impl Engine {
     /// Validate and compile an ordered profile. Failure mode protects neighboring lines.
     pub fn new(profile: &Profile, failed: bool) -> Result<Self, ProfileError> {
+        Self::with_counter(profile, failed, Box::new(Estimator))
+    }
+    /// Compile a pipeline using a caller-supplied offline line token counter.
+    pub fn with_counter(
+        profile: &Profile,
+        failed: bool,
+        counter: Box<dyn TokenCounter>,
+    ) -> Result<Self, ProfileError> {
         let err = |e: regex::Error| ProfileError(e.to_string());
         let keep = RegexSet::new(&profile.always_keep).map_err(err)?;
         if profile.max_output_tokens < 16 || profile.rules.len() > 64 {
@@ -242,6 +252,7 @@ impl Engine {
             keep,
             stages,
             limit: profile.max_output_tokens,
+            counter,
             used: 0,
             omitted: 0,
             failed,
@@ -289,7 +300,13 @@ impl Engine {
         self.apply(line, emit)
     }
     fn apply(&mut self, l: Line, emit: &mut Sink) -> io::Result<()> {
-        let mut budget = budget(self.limit, &mut self.used, &mut self.omitted, emit);
+        let mut budget = budget(
+            self.counter.as_ref(),
+            self.limit,
+            &mut self.used,
+            &mut self.omitted,
+            emit,
+        );
         pipeline(&mut self.stages, l, &mut budget)
     }
     /// Flush delayed records, summaries and the token-budget omission marker.
@@ -299,7 +316,13 @@ impl Engine {
         }
         let mut stages = &mut self.stages[..];
         while let Some((stage, rest)) = stages.split_first_mut() {
-            let mut out = budget(self.limit, &mut self.used, &mut self.omitted, emit);
+            let mut out = budget(
+                self.counter.as_ref(),
+                self.limit,
+                &mut self.used,
+                &mut self.omitted,
+                emit,
+            );
             stage.finish(self.counts, &mut |l| pipeline(rest, l, &mut out))?;
             stages = rest;
         }
@@ -313,13 +336,14 @@ impl Engine {
     }
 }
 fn budget<'a>(
+    counter: &'a dyn TokenCounter,
     limit: usize,
     used: &'a mut usize,
     omitted: &'a mut usize,
     emit: &'a mut Sink<'a>,
 ) -> impl FnMut(Line) -> io::Result<()> + 'a {
     move |line| {
-        let tokens = line.text.chars().count() / 4 + 1;
+        let tokens = counter.count_line(&line.text);
         if line.protected || used.saturating_add(tokens) <= limit.saturating_sub(12) {
             *used = used.saturating_add(tokens);
             emit(line)

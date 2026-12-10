@@ -98,3 +98,22 @@ fn decodes_non_utf8_under_limit() {
     .unwrap();
     assert_eq!(buf, "a�b\n".as_bytes());
 }
+#[test]
+fn custom_counter_controls_line_budget() {
+    struct Expensive;
+    impl rustycli_core::tokens::TokenCounter for Expensive {
+        fn count(&self, _: &str) -> usize {
+            1000
+        }
+    }
+    let mut e = Engine::with_counter(&profile("", 64), false, Box::new(Expensive)).unwrap();
+    let mut result = vec![];
+    let mut emit = |line: Line| {
+        result.push(line.text);
+        Ok(())
+    };
+    e.push(Line::new(Stream::Out, "x".into()), &mut emit)
+        .unwrap();
+    e.finish(&mut emit).unwrap();
+    assert_eq!(result, ["[trimmed: 1 lines omitted]"]);
+}

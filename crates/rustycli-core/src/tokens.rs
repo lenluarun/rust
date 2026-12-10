@@ -4,12 +4,19 @@ use crate::engine::Stream;
 pub trait TokenCounter {
     /// Count tokens, exactly or approximately.
     fn count(&self, text: &str) -> usize;
+    /// Count a complete rendered line, including the trailing newline.
+    fn count_line(&self, text: &str) -> usize {
+        self.count(&format!("{text}\n"))
+    }
 }
 /// Estimate one token per four Unicode scalar values, rounded up.
 pub struct Estimator;
 impl TokenCounter for Estimator {
     fn count(&self, text: &str) -> usize {
         text.chars().count().div_ceil(4)
+    }
+    fn count_line(&self, text: &str) -> usize {
+        text.chars().count() / 4 + 1
     }
 }
 /// Incremental estimator for raw bytes. Count UTF-8 leading bytes across chunk boundaries.
