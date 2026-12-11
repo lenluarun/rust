@@ -42,7 +42,7 @@ jobs:
         run: tar -czf rustycli-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release rustycli -C "${GITHUB_WORKSPACE}" LICENSE-MIT LICENSE-APACHE
       - name: Package Windows binary
         if: runner.os == 'Windows'
-        run: Compress-Archive -Path target/${{ matrix.target }}/release/rustycli.exe, "packaging/windows/Open dashboard.cmd", LICENSE-MIT, LICENSE-APACHE -DestinationPath rustycli-${{ matrix.target }}.zip
+        run: Compress-Archive -Path target/${{ matrix.target }}/release/rustycli.exe, "packaging/windows/Open dashboard.cmd", "packaging/windows/Open terminal stats.cmd", LICENSE-MIT, LICENSE-APACHE -DestinationPath rustycli-${{ matrix.target }}.zip
       - name: Check extracted Windows ZIP
         if: runner.os == 'Windows'
         shell: pwsh
@@ -55,6 +55,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\rustycli.exe run --stats -- .\rustycli.exe --help
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path 'Open terminal stats.cmd')) { throw 'Terminal launcher missing' }
+          .\rustycli.exe stats --plain
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $stats = .\rustycli.exe stats --period today --command rustycli --json | ConvertFrom-Json
+          if ($LASTEXITCODE -or $stats.totals.runs -lt 1) { throw 'Terminal statistics missing the wrapped run' }
           .\rustycli.exe dashboard --output snapshot.html
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ((Get-Content snapshot.html -Raw) -notmatch '"command":"rustycli"') { throw 'Recorded run missing from dashboard' }

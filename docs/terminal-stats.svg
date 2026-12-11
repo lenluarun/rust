@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="title desc">
+<title id="title">rustycli terminal stats</title>
+<desc id="desc">Five example runs saved 334 estimated tokens, a 34.9% reduction.</desc>
+<rect width="100%" height="100%" rx="8" fill="#0b1427"/>
+<rect x="56" y="29.5" width="9" height="9.5" fill="#1070a1"/>
+<rect x="65" y="20" width="9" height="19" fill="#088ee7"/>
+<rect x="65" y="20" width="9" height="9.5" fill="#07182c"/>
+<rect x="74" y="29.5" width="9" height="9.5" fill="#0775d3"/>
+<rect x="83" y="29.5" width="9" height="9.5" fill="#0760a4"/>
+<rect x="38" y="48.5" width="9" height="9.5" fill="#092842"/>
+<rect x="47" y="39" width="9" height="19" fill="#1488b8"/>
+<rect x="47" y="39" width="9" height="9.5" fill="#158fc2"/>
+<rect x="56" y="39" width="9" height="19" fill="#0981d3"/>
+<rect x="56" y="39" width="9" height="9.5" fill="#0f9fec"/>
+<rect x="65" y="39" width="9" height="19" fill="#088fe9"/>
+<rect x="65" y="39" width="9" height="9.5" fill="#078fe9"/>
+<rect x="74" y="39" width="9" height="19" fill="#086fc9"/>
+<rect x="74" y="39" width="9" height="9.5" fill="#0880e6"/>
+<rect x="83" y="39" width="9" height="19" fill="#085cb7"/>
+<rect x="83" y="39" width="9" height="9.5" fill="#0760cb"/>
+<rect x="92" y="39" width="9" height="19" fill="#08162a"/>
+<rect x="92" y="39" width="9" height="9.5" fill="#073c6f"/>
+<rect x="38" y="58" width="9" height="19" fill="#0f628c"/>
+<rect x="38" y="58" width="9" height="9.5" fill="#10719f"/>
+<rect x="47" y="58" width="9" height="19" fill="#1195d9"/>
+<rect x="47" y="58" width="9" height="9.5" fill="#245a84"/>
+<rect x="56" y="58" width="9" height="19" fill="#0c68a0"/>
+<rect x="56" y="58" width="9" height="9.5" fill="#737d8b"/>
+<rect x="65" y="58" width="9" height="19" fill="#0672ca"/>
+<rect x="65" y="58" width="9" height="9.5" fill="#0a4879"/>
+<rect x="74" y="58" width="9" height="19" fill="#085297"/>
+<rect x="74" y="58" width="9" height="9.5" fill="#7f8793"/>
+<rect x="83" y="58" width="9" height="19" fill="#065ac5"/>
+<rect x="83" y="58" width="9" height="9.5" fill="#195189"/>
+<rect x="92" y="58" width="9" height="19" fill="#06315f"/>
+<rect x="92" y="58" width="9" height="9.5" fill="#063f79"/>
+<text x="137" y="73" fill="#5fd7ff" font-family="monospace" font-size="15" font-weight="700" xml:space="preserve" textLength="180" lengthAdjust="spacingAndGlyphs">rustycli   /   Stats</text>
+<rect x="29" y="86.5" width="9" height="9.5" fill="#092841"/>
+<rect x="38" y="77" width="9" height="19" fill="#13a0e4"/>
+<rect x="38" y="77" width="9" height="9.5" fill="#0a5586"/>
+<rect x="47" y="77" width="9" height="19" fill="#0893ea"/>
+<rect x="47" y="77" width="9" height="9.5" fill="#0b8bd9"/>
+<rect x="56" y="77" width="9" height="19" fill="#0689e7"/>
+<rect x="56" y="77" width="9" height="9.5" fill="#0595ed"/>
+<rect x="65" y="77" width="9" height="19" fill="#057de1"/>
+<rect x="65" y="77" width="9" height="9.5" fill="#057de1"/>
+<rect x="74" y="77" width="9" height="19" fill="#0667d7"/>
+<rect x="74" y="77" width="9" height="9.5" fill="#0349c7"/>
+<rect x="83" y="77" width="9" height="19" fill="#0667d5"/>
+<rect x="83" y="77" width="9" height="9.5" fill="#0557c6"/>
+<rect x="92" y="77" width="9" height="19" fill="#0665cf"/>
+<rect x="92" y="77" width="9" height="9.5" fill="#094288"/>
+<text x="101" y="92" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="144" lengthAdjust="spacingAndGlyphs">    Lenlu Groups</text>
+<rect x="29" y="96" width="9" height="19" fill="#081d34"/>
+<rect x="29" y="96" width="9" height="9.5" fill="#0f6a98"/>
+<rect x="38" y="96" width="9" height="19" fill="#09263a"/>
+<rect x="38" y="96" width="9" height="9.5" fill="#118fd2"/>
+<rect x="47" y="96" width="9" height="19" fill="#0864bf"/>
+<rect x="47" y="96" width="9" height="9.5" fill="#0985e3"/>
+<rect x="56" y="96" width="9" height="19" fill="#076ad1"/>
+<rect x="56" y="96" width="9" height="9.5" fill="#0776e4"/>
+<rect x="65" y="96" width="9" height="19" fill="#0883e5"/>
+<rect x="65" y="96" width="9" height="9.5" fill="#0782e4"/>
+<rect x="74" y="96" width="9" height="19" fill="#0659be"/>
+<rect x="74" y="96" width="9" height="9.5" fill="#066dde"/>
+<rect x="83" y="96" width="9" height="19" fill="#0764b9"/>
+<rect x="83" y="96" width="9" height="9.5" fill="#087be1"/>
+<rect x="92" y="96" width="9" height="19" fill="#071527"/>
+<rect x="92" y="96" width="9" height="9.5" fill="#065ec8"/>
+<rect x="101" y="96" width="9" height="19" fill="#071a34"/>
+<rect x="101" y="96" width="9" height="9.5" fill="#094180"/>
+<rect x="56" y="115" width="9" height="9.5" fill="#06284a"/>
+<rect x="65" y="115" width="9" height="9.5" fill="#0857a5"/>
+<rect x="74" y="115" width="9" height="9.5" fill="#091b36"/>
+<text x="20" y="149" fill="#949494" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="261" lengthAdjust="spacingAndGlyphs">All time  ·  estimated tokens</text>
+<text x="20" y="168" fill="#949494" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="720" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────</text>
+<text x="20" y="187" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="396" lengthAdjust="spacingAndGlyphs">NET SAVED           REDUCTION           RUNS</text>
+<text x="20" y="206" fill="#5fd7ff" font-family="monospace" font-size="15" font-weight="700" xml:space="preserve" textLength="369" lengthAdjust="spacingAndGlyphs">334                 34.9%               5</text>
+<text x="20" y="225" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="243" lengthAdjust="spacingAndGlyphs">956 original → 622 filtered</text>
+<text x="20" y="263" fill="#5fd7ff" font-family="monospace" font-size="15" font-weight="700" xml:space="preserve" textLength="288" lengthAdjust="spacingAndGlyphs">COMMANDS  /  highest net savings</text>
+<text x="20" y="282" fill="#949494" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="594" lengthAdjust="spacingAndGlyphs">Command               Runs     Original     Filtered     Net saved</text>
+<text x="20" y="301" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="594" lengthAdjust="spacingAndGlyphs">cargo                    2          767          503           264</text>
+<text x="20" y="320" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="594" lengthAdjust="spacingAndGlyphs">git                      2          187          117            70</text>
+<text x="20" y="339" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="594" lengthAdjust="spacingAndGlyphs">sh                       1            2            2             0</text>
+<text x="20" y="377" fill="#5fd7ff" font-family="monospace" font-size="15" font-weight="700" xml:space="preserve" textLength="189" lengthAdjust="spacingAndGlyphs">DAILY SAVINGS  /  UTC</text>
+<text x="20" y="396" fill="#e4edff" font-family="monospace" font-size="15" font-weight="400" xml:space="preserve" textLength="216" lengthAdjust="spacingAndGlyphs">2026-12-11         334  </text>
+<text x="236" y="396" fill="#5fd7ff" font-family="monospace" font-size="15" font-weight="700" xml:space="preserve" textLength="216" lengthAdjust="spacingAndGlyphs">■■■■■■■■■■■■■■■■■■■■■■■■</text>
+</svg>

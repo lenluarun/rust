@@ -54,6 +54,33 @@ opens the stats dashboard in your browser. You can also double-click **Open
 dashboard.cmd** in the extracted folder. For a fresh snapshot, open it again
 after running more commands.
 
+### View stats in your terminal
+
+![Terminal stats from five example runs](docs/terminal-stats.svg)
+
+In the extracted Windows folder, double-click **Open terminal stats.cmd** to
+open the live terminal dashboard. In PowerShell, you can also use:
+
+```powershell
+.\rustycli.exe stats
+.\rustycli.exe stats --watch
+.\rustycli.exe stats --period week --command git
+.\rustycli.exe stats --json | ConvertFrom-Json
+```
+
+The Lenlu Groups mascot appears while rustycli reads the local log on a color
+terminal. The report shows original and filtered volume, net savings, reduction,
+run count, commands ranked by savings, and up to seven active UTC dates.
+Negative savings indicate output expansion. `--period` accepts `all`, `today`,
+`week` (7 days), or `month` (30 days). `--top N` sets the command table length.
+JSON includes every matching command and day.
+
+Live mode checks for log changes every two seconds. Press **Tab** to cycle
+periods, **R** to refresh, **↑/↓** to scroll, **Home** to return to the top,
+and **Q**, **Esc**, or **Ctrl+C** to return to your shell.
+Use `--plain` for plain text. Redirection selects plain output automatically.
+Running `rustycli` by itself in a terminal opens the one-time report.
+
 ### macOS, Linux and Cargo
 
 With stable Rust and Cargo installed, build the CLI from GitHub.
@@ -87,6 +114,7 @@ rustycli report
 | `init [--global]` | Write a starter TOML file containing all built-ins. An existing file is preserved. |
 | `profiles` | List effective profiles and selectors. |
 | `test PROFILE FILE` | Preview successful-exit filtering on a saved transcript. The file is treated as stdout. |
+| `stats [--watch] [--period RANGE] [--command NAME] [--top N] [--plain or --json]` | View local token savings and command rankings in the terminal. |
 | `report [--path]` | Print net savings, or locate your stats JSONL file. |
 | `dashboard [--output FILE.html]` | Open a browser dashboard, or save a self-contained HTML snapshot. |
 | `hook install bash\|zsh\|fish` | Print functions for git, cargo, npm, pytest and docker. Review and copy the desired functions into your shell configuration. |

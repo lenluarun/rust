@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- View terminal statistics with the Lenlu Groups mascot, command rankings, and daily savings bars.
+- Follow new runs with `stats --watch`, filter by UTC period or executable, and export JSON.
+- Open the live dashboard from the Windows ZIP with **Open terminal stats.cmd**.
+
 ## 1.1.0
 
 - Open a local stats dashboard with `rustycli dashboard`, or save a portable HTML snapshot with `--output`.

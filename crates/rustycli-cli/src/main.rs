@@ -1,6 +1,7 @@
 mod branding;
 mod dashboard;
 mod mascot;
+mod terminal;
 use anyhow::Result;
 use clap::CommandFactory;
 use clap::{Parser, Subcommand};
@@ -23,10 +24,12 @@ use std::{fs::File, path::PathBuf};
 )]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 #[derive(Subcommand)]
 enum Commands {
+    /// Show a terminal stats dashboard, optionally with live updates.
+    Stats(terminal::Options),
     /// Write a starter configuration with all built-in profiles.
     Init {
         #[arg(long)]
@@ -98,7 +101,19 @@ async fn main() {
     std::process::exit(code);
 }
 async fn execute(cli: Cli) -> Result<i32> {
-    match cli.command {
+    let command = match cli.command {
+        Some(command) => command,
+        None if io::stdout().is_terminal() => Commands::Stats(Default::default()),
+        None => {
+            Cli::command().print_help()?;
+            return Ok(2);
+        }
+    };
+    match command {
+        Commands::Stats(options) => {
+            terminal::show(options)?;
+            Ok(0)
+        }
         Commands::Init { global } => {
             println!("Created {}", config::init(global)?.display());
             Ok(0)
@@ -151,6 +166,10 @@ async fn execute(cli: Cli) -> Result<i32> {
                 println!("{}", log.0.display());
                 return Ok(0);
             }
+            if io::stdout().is_terminal() {
+                terminal::show(Default::default())?;
+                return Ok(0);
+            }
             let r = log.report()?;
             if r.days.is_empty() {
                 println!("No runs recorded yet. Wrap a command with rustycli run --stats -- PROGRAM, then run rustycli dashboard.");
@@ -196,7 +215,12 @@ async fn execute(cli: Cli) -> Result<i32> {
             let mut child = SystemRunner.spawn(&command[0], &command[1..], true)?;
             let r = branding::run(&mut child, selected, output).await?;
             if stats {
-                eprintln!("rustycli: {} → {} estimated tokens", r.before, r.after);
+                if io::stderr().is_terminal() && branding::color_supported() {
+                    let saved = i128::from(r.before) - i128::from(r.after);
+                    eprintln!("\x1b[1;38;5;81mrustycli\x1b[0m  {} → {} estimated tokens   ·   {saved} saved   ·   {:.2}s",r.before,r.after,start.elapsed().as_secs_f64());
+                } else {
+                    eprintln!("rustycli: {} → {} estimated tokens", r.before, r.after);
+                }
             }
             if stats && cfg.as_ref().is_some_and(|c| !c.stats) {
                 eprintln!("rustycli: local logging is disabled by [stats] enabled = false");

@@ -130,3 +130,27 @@ fn dashboard_exports_without_browser_and_report_locates_log() {
         .success()
         .stdout(contains("stats.jsonl"));
 }
+
+#[test]
+fn stats_json_and_plain_are_pipe_friendly() {
+    let missing = "rustycli-absent-command-test-830182";
+    let result = cargo_bin_cmd!("rustycli")
+        .args(["stats", "--command", missing, "--json"])
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    let summary: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(summary["totals"]["runs"], 0);
+    assert_eq!(summary["command"], missing);
+    let result = cargo_bin_cmd!("rustycli")
+        .args(["stats", "--command", missing])
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    assert!(!result.stdout.contains(&0x1b));
+    cargo_bin_cmd!("rustycli")
+        .args(["stats", "--watch"])
+        .assert()
+        .failure()
+        .stderr(contains("interactive terminal"));
+}
