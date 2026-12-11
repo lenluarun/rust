@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 1.1.0
+
+- Open a local stats dashboard with `rustycli dashboard`, or save a portable HTML snapshot with `--output`.
+- Import existing JSONL logs in a browser and review daily activity, original and filtered volume, and net savings.
+- The Windows ZIP includes a double-click dashboard launcher. The report command now explains empty history and can print the stats file location.
+- Cargo and GitHub use the same version number for this release.
+
+## 0.1.0 (GitHub tag v1.0.0)
 
 - Run developer commands with offline profile selection, concurrent pipe capture,
   explicit raw mode and conservative failure context.

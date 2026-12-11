@@ -1,4 +1,5 @@
 mod branding;
+mod dashboard;
 mod mascot;
 use anyhow::Result;
 use clap::CommandFactory;
@@ -45,7 +46,17 @@ enum Commands {
     /// Print the roff manual page.
     Man,
     /// Show net token savings per command and per UTC day.
-    Report,
+    Report {
+        /// Print the resolved stats log location.
+        #[arg(long)]
+        path: bool,
+    },
+    /// Open an offline browser dashboard from your local stats log.
+    Dashboard {
+        /// Save an HTML snapshot here without opening a browser.
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
     /// Execute a program and preserve its exit status.
     Run {
         #[arg(long)]
@@ -130,8 +141,22 @@ async fn execute(cli: Cli) -> Result<i32> {
             }
             Ok(0)
         }
-        Commands::Report => {
-            let r = JsonLog::local()?.report()?;
+        Commands::Dashboard { output } => {
+            dashboard::show(output)?;
+            Ok(0)
+        }
+        Commands::Report { path } => {
+            let log = JsonLog::local()?;
+            if path {
+                println!("{}", log.0.display());
+                return Ok(0);
+            }
+            let r = log.report()?;
+            if r.days.is_empty() {
+                println!("No runs recorded yet. Wrap a command with rustycli run --stats -- PROGRAM, then run rustycli dashboard.");
+                println!("Stats file: {}", log.0.display());
+                return Ok(0);
+            }
             println!("Net estimated tokens saved  {}", r.saved);
             for (label, group) in [("Command", r.commands), ("UTC day", r.days)] {
                 println!("\n{label}");
@@ -172,6 +197,9 @@ async fn execute(cli: Cli) -> Result<i32> {
             let r = branding::run(&mut child, selected, output).await?;
             if stats {
                 eprintln!("rustycli: {} → {} estimated tokens", r.before, r.after);
+            }
+            if stats && cfg.as_ref().is_some_and(|c| !c.stats) {
+                eprintln!("rustycli: local logging is disabled by [stats] enabled = false");
             }
             if cfg.is_some_and(|c| c.stats) {
                 let row = Record::new(

@@ -111,3 +111,22 @@ fn filtering_preserves_failed_status_and_streams() {
         .stdout("ready\n")
         .stderr(contains("fatal: no input\nrustycli:"));
 }
+
+#[test]
+fn dashboard_exports_without_browser_and_report_locates_log() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("dashboard.html");
+    cargo_bin_cmd!("rustycli")
+        .args(["dashboard", "--output"])
+        .arg(&file)
+        .assert()
+        .success();
+    let html = std::fs::read_to_string(file).unwrap();
+    assert!(html.contains("<title>Stats dashboard"));
+    assert!(html.contains(r#""source":"local""#));
+    cargo_bin_cmd!("rustycli")
+        .args(["report", "--path"])
+        .assert()
+        .success()
+        .stdout(contains("stats.jsonl"));
+}

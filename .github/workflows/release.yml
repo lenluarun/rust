@@ -42,7 +42,32 @@ jobs:
         run: tar -czf rustycli-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release rustycli -C "${GITHUB_WORKSPACE}" LICENSE-MIT LICENSE-APACHE
       - name: Package Windows binary
         if: runner.os == 'Windows'
-        run: Compress-Archive -Path target/${{ matrix.target }}/release/rustycli.exe, LICENSE-MIT, LICENSE-APACHE -DestinationPath rustycli-${{ matrix.target }}.zip
+        run: Compress-Archive -Path target/${{ matrix.target }}/release/rustycli.exe, "packaging/windows/Open dashboard.cmd", LICENSE-MIT, LICENSE-APACHE -DestinationPath rustycli-${{ matrix.target }}.zip
+      - name: Check extracted Windows ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'rustycli portable'
+          Expand-Archive rustycli-${{ matrix.target }}.zip -DestinationPath $folder
+          Push-Location $folder
+          if (!(Test-Path 'Open dashboard.cmd')) { throw 'Dashboard launcher missing' }
+          .\rustycli.exe --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\rustycli.exe run --stats -- .\rustycli.exe --help
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\rustycli.exe dashboard --output snapshot.html
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-Content snapshot.html -Raw) -notmatch '"command":"rustycli"') { throw 'Recorded run missing from dashboard' }
+          Pop-Location
+      - name: Prepare standalone dashboard
+        if: runner.os == 'Linux'
+        run: cp crates/rustycli-cli/src/dashboard.html rustycli-dashboard.html
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: rustycli-dashboard
+          path: rustycli-dashboard.html
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: rustycli-${{ matrix.target }}

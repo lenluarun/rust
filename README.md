@@ -36,6 +36,26 @@ The `test` command below replays the same fixture on all supported platforms.
 
 ## Install
 
+### Windows x64
+
+[Download the Windows ZIP](https://github.com/lenluarun/rust/releases/latest/download/rustycli-x86_64-pc-windows-msvc.zip).
+Choose **Extract All**. Open the extracted folder, right-click the folder
+background, and choose **Open in Terminal**. In PowerShell, use the leading
+`.\` to run the executable in this folder.
+
+```powershell
+.\rustycli.exe --version
+.\rustycli.exe run --stats -- .\rustycli.exe --help
+.\rustycli.exe dashboard
+```
+
+The first command prints the version, the second records a run, and the third
+opens the stats dashboard in your browser. You can also double-click **Open
+dashboard.cmd** in the extracted folder. For a fresh snapshot, open it again
+after running more commands.
+
+### macOS, Linux and Cargo
+
 With stable Rust and Cargo installed, build the CLI from GitHub.
 
 ```sh
@@ -67,10 +87,24 @@ rustycli report
 | `init [--global]` | Write a starter TOML file containing all built-ins. An existing file is preserved. |
 | `profiles` | List effective profiles and selectors. |
 | `test PROFILE FILE` | Preview successful-exit filtering on a saved transcript. The file is treated as stdout. |
-| `report` | Print total net savings with breakdowns by command and UTC day. |
+| `report [--path]` | Print net savings, or locate your stats JSONL file. |
+| `dashboard [--output FILE.html]` | Open a browser dashboard, or save a self-contained HTML snapshot. |
 | `hook install bash\|zsh\|fish` | Print functions for git, cargo, npm, pytest and docker. Review and copy the desired functions into your shell configuration. |
 | `completions SHELL` | Generate shell completion code for Bash, Zsh, Fish, Elvish or PowerShell. |
 | `man` | Write the roff manual to stdout. Use `rustycli man > rustycli.1` to save it. |
+
+## View stats from another installation
+
+Download [the standalone dashboard](https://github.com/lenluarun/rust/releases/latest/download/rustycli-dashboard.html),
+open the HTML file in your browser, and choose **Open stats file**. Existing
+JSONL logs work, including logs from rustycli 0.1.0. In Windows, paste
+`%LOCALAPPDATA%\rustycli\stats.jsonl` into the file picker. In newer versions
+`rustycli report --path` prints the exact location on each platform.
+
+The dashboard reads files locally and displays activity by UTC date.
+Reopen the dashboard from the CLI, or choose the
+log file again, to include newer runs. When a report is empty, try the wrapped
+help command above and check that the active configuration enables statistics.
 
 ## Profiles and configuration
 

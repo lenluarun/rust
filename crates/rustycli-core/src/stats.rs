@@ -62,6 +62,20 @@ pub struct Report {
     /// Savings by UTC date.
     pub days: BTreeMap<String, i128>,
 }
+/// Measurements grouped by UTC day and command, for an offline dashboard.
+#[derive(Default, Serialize)]
+pub struct CommandDay {
+    /// UTC date in ISO format.
+    pub day: String,
+    /// Executable basename.
+    pub command: String,
+    /// Number of recorded runs.
+    pub runs: u64,
+    /// Estimated original tokens.
+    pub before: u64,
+    /// Estimated emitted tokens.
+    pub after: u64,
+}
 /// Statistics storage boundary.
 pub trait StatsStore {
     /// Append a completed run.
@@ -106,9 +120,29 @@ impl StatsStore for JsonLog {
     }
     fn report(&self) -> io::Result<Report> {
         let mut report = Report::default();
+        self.visit(|r| {
+            let diff = i128::from(r.before) - i128::from(r.after);
+            report.saved += diff;
+            *report.commands.entry(r.command).or_default() += diff;
+            *report
+                .days
+                .entry(
+                    r.timestamp
+                        .to_offset(time::UtcOffset::UTC)
+                        .date()
+                        .to_string(),
+                )
+                .or_default() += diff;
+        })?;
+        Ok(report)
+    }
+}
+
+impl JsonLog {
+    fn visit(&self, mut process: impl FnMut(Record)) -> io::Result<()> {
         let f = match fs::File::open(&self.0) {
             Ok(f) => f,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(report),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
             Err(e) => return Err(e),
         };
         FileExt::lock_shared(&f)?;
@@ -119,14 +153,31 @@ impl StatsStore for JsonLog {
                     format!("invalid stats record on line {}: {e}", n + 1),
                 )
             })?;
-            let diff = i128::from(r.before) - i128::from(r.after);
-            report.saved += diff;
-            *report.commands.entry(r.command).or_default() += diff;
-            *report
-                .days
-                .entry(r.timestamp.date().to_string())
-                .or_default() += diff;
+            process(r);
         }
-        Ok(report)
+        Ok(())
+    }
+    /// Read the same locked log as the terminal report and aggregate measurements.
+    pub fn command_days(&self) -> io::Result<Vec<CommandDay>> {
+        let mut groups = BTreeMap::new();
+        self.visit(|record| {
+            let day = record
+                .timestamp
+                .to_offset(time::UtcOffset::UTC)
+                .date()
+                .to_string();
+            let command = record.command;
+            let row = groups
+                .entry((day.clone(), command.clone()))
+                .or_insert_with(|| CommandDay {
+                    day,
+                    command,
+                    ..Default::default()
+                });
+            row.runs += 1;
+            row.before += record.before;
+            row.after += record.after;
+        })?;
+        Ok(groups.into_values().collect())
     }
 }

@@ -59,3 +59,18 @@ fn concurrent_writers_append_complete_records() {
     });
     assert_eq!(JsonLog(path).report().unwrap().saved, 80);
 }
+
+#[test]
+fn dashboard_aggregates_legacy_records_by_day_and_command() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = JsonLog(dir.path().join("stats.jsonl"));
+    assert!(log.command_days().unwrap().is_empty());
+    let line = r#"{"timestamp":"2026-12-10T23:15:00-02:00","command":"git","before":10,"after":12,"duration_ms":3}"#;
+    std::fs::write(&log.0, format!("{line}\n{line}\n")).unwrap();
+    let rows = log.command_days().unwrap();
+    assert_eq!(rows.len(), 1);
+    let r = &rows[0];
+    assert_eq!(r.day, "2026-12-11");
+    assert_eq!(r.command, "git");
+    assert_eq!((r.runs, r.before, r.after), (2, 20, 24));
+}

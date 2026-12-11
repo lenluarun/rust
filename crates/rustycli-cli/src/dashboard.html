@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stats dashboard · rustycli</title>
+<style>
+:root{color-scheme:light;--ink:#121d35;--muted:#556581;--line:#dce3ed;--blue:#245bdb;--paper:#f5f7fb;--navy:#0b1427;--green:#00765b;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select,summary{cursor:pointer}button,a,select{touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #249df2;outline-offset:3px}
+header{background:var(--navy);color:#fff}.wrap{width:min(1184px,calc(100% - 64px));margin:auto}.top{display:flex;align-items:center;gap:42px;height:72px}.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:740;letter-spacing:-1.4px}.brand svg{width:36px;height:42px}.brand small{font:500 12px/1.2 system-ui;color:#aab7cf;letter-spacing:0;border-left:1px solid #41506a;padding-left:12px;margin-left:3px}.nav{display:flex;align-self:stretch;gap:25px}.nav a{display:grid;align-content:center;color:#cfdaed;text-decoration:none;font-size:14px}.nav a:first-child{color:white;border-bottom:3px solid #57bbff;padding-top:3px}.nav a:hover{color:#fff}.help{margin-left:auto;background:none;border:1px solid #41506a;border-radius:7px;color:#e4edff;padding:8px 13px;font-size:13px}
+main{padding:44px 0 28px}.heading,.controls,.section-head,.legend,.section-foot,footer,.source,.title-line{display:flex;align-items:center;gap:12px}.heading,.section-head,footer,.section-foot{justify-content:space-between}.heading{align-items:flex-end;flex-wrap:wrap;gap:22px}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-2.3px;line-height:1.08;margin:0 0 10px}h2{font-size:20px;line-height:1.25;letter-spacing:-.65px;margin:0}h3{font-size:15px;margin:0}p{color:var(--muted);line-height:1.5;margin:7px 0 0}.source{font-size:13px;color:var(--muted);flex-wrap:wrap;gap:8px}.source:before{content:'';width:8px;height:8px;border-radius:50%;background:#3880e8}.controls{flex-wrap:wrap;gap:8px}.btn,select{border:1px solid #cfd9e6;border-radius:7px;padding:10px 13px;background:white;color:var(--ink);font-weight:600;font-size:13px}.btn:hover,select:hover{border-color:#98a9c0}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#1c4ec5}.controls label{font-size:13px;color:var(--muted)}.stats{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:16px;margin:27px 0 20px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px}.card{position:relative;padding:22px 24px;overflow:hidden}.card strong{display:block;font-size:clamp(33px,4vw,54px);letter-spacing:-2px;font-weight:650;line-height:1.16;font-variant-numeric:tabular-nums;margin:13px 0 4px}.card h2{font-size:14px;letter-spacing:0;font-weight:580}.card p{font-size:13px;margin:0}.card.dark{background:linear-gradient(115deg,#0c1d3c,#173b76);color:#fff;border-color:#203c68}.card.dark:after{content:'';position:absolute;right:-46px;bottom:-68px;width:152px;height:152px;border:1px solid #ffffff20;transform:rotate(45deg);box-shadow:0 0 0 13px #ffffff07,0 0 0 28px #ffffff06;pointer-events:none}.dark p{color:#c3d5f5}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(264px,1fr);gap:18px;align-items:stretch}.panel{padding:24px}.section-head{flex-wrap:wrap;gap:14px}.legend{gap:14px;font-size:12px;color:var(--muted)}.key{display:inline-block;width:10px;height:10px;background:#a9c6f1;border-radius:3px;margin-right:5px}.key.filtered{background:#245bdb}.plot{margin:22px 0 8px}.plotrow{display:grid;grid-template-columns:minmax(60px,20%) 1fr;align-items:center;gap:12px;padding:10px 0}.cmd{font:600 13px ui-monospace,"Cascadia Code",monospace;overflow-wrap:anywhere}.tracks{display:grid;gap:5px}.track{display:flex;align-items:center;gap:7px}.bar{height:9px;min-width:0;border-radius:0 3px 3px 0;flex-shrink:0}.bar.input{background:#a9c6f1}.bar.output{background:#245bdb}.number{color:#485971;font-size:11px;font-variant-numeric:tabular-nums}.section-foot{border-top:1px solid var(--line);padding-top:13px;font-size:12px;color:var(--muted);margin-top:13px}.guide{background:#eef4ff;border-color:#cfddf5;display:flex;flex-direction:column;align-items:flex-start}.guide .terminal{background:#deebff;border:1px solid #cbdcf9;color:#1b56bd;border-radius:8px;padding:7px 10px;font:600 17px monospace;margin-bottom:18px}.guide p{font-size:14px}.guide button{margin-top:17px}.inline-code,code{font: .92em ui-monospace,Consolas,monospace}.block{display:block;background:#101d34;color:#eef4ff;border-radius:8px;padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Consolas,monospace}.activity{margin-top:18px;scroll-margin-top:15px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:17px 0 0;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 9px;white-space:nowrap;border-top:1px solid var(--line);font-size:13px}th{font-size:12px;color:var(--muted);font-weight:570;background:#f8fafd}th:first-child,td:first-child{text-align:left}td:last-child{font-weight:630}.positive{color:var(--green)}.empty{font-size:14px;padding:20px 0;color:var(--muted)}.msg{color:#8a271d;background:#fff0eb;border:1px solid #e5bdb4;padding:10px 14px;border-radius:7px;margin-top:16px}footer{margin-top:25px;gap:14px;color:var(--muted);font-size:12px}footer .brand{font-size:14px;letter-spacing:-.4px;gap:6px}footer .brand svg{height:23px;width:20px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:min(550px,calc(100vw - 24px));padding:26px;max-height:90vh}dialog::backdrop{background:#0c182c85}dialog h3{margin-top:18px}dialog p,dialog li{font-size:14px}dialog a{color:var(--blue)}dialog select{margin:15px 0 0}.path{overflow-wrap:anywhere}details{margin-top:15px;font-size:13px;color:var(--muted)}summary{font-weight:600}.template[hidden],[hidden]{display:none!important}
+@media(max-width:800px){.top{gap:22px}.grid{grid-template-columns:1fr}.guide{display:block}.guide .terminal{display:none}.stats{gap:9px}.card{padding:18px}.wrap{width:calc(100% - 36px)}.brand small{display:none}}
+@media(max-width:600px){.wrap{width:calc(100% - 24px)}.top{height:59px}.nav{display:none}main{padding-top:26px}.stats{grid-template-columns:1fr 1fr;margin-top:18px}.card.dark{grid-column:1/-1}.card{padding:16px}.panel{padding:18px}.card strong{margin-top:8px}.heading{gap:13px}.controls{justify-content:flex-start}.activity{padding:15px}.source{font-size:12px}footer{align-items:flex-start}.legend{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><span class="icon"></span>rustycli <small>Lenlu Groups</small></div><nav class="nav" aria-label="Dashboard"><a href="#overview">Overview</a><a href="#activity">Daily activity</a></nav><button class="help" data-guide>How to use</button></div></header>
+<main class="wrap" id="overview">
+<div class="heading"><div><h1>Stats dashboard</h1><div class="source" id="source">Local command statistics</div></div><div class="controls"><label class="sr" for="range">Date range</label><select id="range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="1">Today (UTC)</option></select><button class="btn primary" id="choose">Open stats file</button><input type="file" accept=".jsonl,.txt,application/x-ndjson" id="file" hidden></div></div>
+<div id="error" class="msg" role="alert" hidden></div>
+<section class="stats" aria-label="Totals">
+<article class="card dark"><h2>Estimated tokens saved</h2><strong id="saved">0</strong><p>Across recorded command output</p></article>
+<article class="card"><h2>Output reduction</h2><strong id="ratio">—</strong><p id="volumes">Estimated token counts</p></article>
+<article class="card"><h2>Recorded runs</h2><strong id="runs">0</strong><p id="commandcount">0 commands</p></article></section>
+<div class="grid"><section class="panel"><div class="section-head"><h2>Output by command</h2><div class="legend"><span><i class="key"></i>Original</span><span><i class="key filtered"></i>Filtered</span></div></div><div id="plot" class="plot"></div><div class="section-foot">Estimated tokens · highest original volume first</div></section>
+<aside class="panel guide"><div class="terminal" aria-hidden="true">&gt;_</div><h2>Record your own runs</h2><p>Wrap a terminal command with <code>rustycli run --stats --</code> to measure its output. Open the dashboard again to see the new totals.</p><button class="btn" data-guide>Installation &amp; first run →</button></aside></div>
+<section class="panel activity" id="activity"><div class="section-head"><h2>Daily activity</h2><span class="legend">UTC</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Runs</th><th>Original tokens</th><th>Filtered tokens</th><th>Net saved</th></tr></thead><tbody id="days"></tbody></table></div><div id="nodays" class="empty" hidden>No activity in this period.</div></section>
+<footer><div class="brand"><span class="icon"></span>Lenlu Groups</div><span>Local stats · estimated token counts</span></footer></main>
+<dialog id="guide" aria-labelledby="guidetitle"><div class="section-head"><h2 id="guidetitle">Use rustycli</h2><button id="close" class="btn">Close</button></div>
+<label for="os" class="sr">Operating system</label><select id="os"><option value="windows">Windows · PowerShell</option><option value="unix">macOS / Linux · Terminal</option></select>
+<h3>1. Extract the download</h3><p id="download"></p>
+<h3>2. Record a command</h3><p>From the extracted folder, run these lines. The first prints the version. The second records one run even when the savings are zero.</p><code class="block" id="quickcmd"></code>
+<h3>3. Open your dashboard</h3><code class="block" id="opencmd"></code><p id="refreshhint"></p>
+<details><summary>Already using the earlier CLI?</summary><p>Choose <b>Open stats file</b> on this page to read an existing JSONL log in your browser. On Windows paste <code>%LOCALAPPDATA%\rustycli\stats.jsonl</code> into the file chooser. On Linux check <code>~/.local/share/rustycli/stats.jsonl</code>. On macOS check <code>~/Library/Application Support/rustycli/stats.jsonl</code>.</p></details>
+<details><summary>Why are my runs missing?</summary><p>Only wrapped, captured commands are recorded. Check that <code>[stats]</code> has <code>enabled = true</code> in your config. Fully interactive commands use inherited terminal streams and skip counting. Run <code>rustycli report --path</code> in the new CLI to find the log.</p></details><p id="logpath" class="path"></p></dialog>
+<template id="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" role="img" aria-label="Lenlu Groups">
+<title>Lenlu Groups</title>
+<g transform="translate(3 3) scale(0.12) translate(-218 -230)">
+<path fill="#081428" d="M603 242 795 306 908 445 804 439 856 588 828 652 968 975 826 916 785 1024 703 979 600 1097 499 978 416 1024 374 916 231 975 371 652 345 588 427 370Z"/>
+<path fill="#098de9" d="M605 279 782 338 839 408 786 405 742 352 820 589 742 765 805 682 907 917 807 874 768 975 694 934 601 1048 507 934 434 975 395 874 291 917 395 682 459 765 380 589 453 389Z"/>
+<path fill="#21c9f3" d="M605 279 453 389 380 589 459 765 410 575 491 444 502 429 603 492 519 402Z"/>
+<path fill="#078fe9" d="m605 279 177 59 57 70-98-56-79-16 51 103-110 123-71-48-41-70 11-15 101 63-84-90Z"/>
+<path fill="#0869e5" d="m662 336 79 16 79 237-88-117-129 90 110-123Z"/>
+<path fill="#0445bd" d="m662 336 79 16 17 52Zm79 16 98 56-53-3Z"/>
+<path fill="#0349c7" d="m820 589-78 176-55 7-85 121 1-298 108 76 70-84-49-115Z"/>
+<path fill="#22c9f5" d="m421 588 96 46 86-39-111 76Zm-26 94-20 150-84 85Zm34 89 5 204-39-101Z"/>
+<path fill="#0595ed" d="m492 671 111-76-1 298-90-122-78 204 25-210Z"/>
+<path fill="#0349c7" d="m512 771-5 163-73 41Zm176 0 6 163-93 114Zm87 0 32 103 100 43-78-86-24-149-63 83 26 210Z"/>
+<path fill="#066be4" d="m512 771 89 277-94-114Zm176 0 80 204-74-41Zm117-89 102 235-78-86Z"/>
+<path fill="#081428" d="m440 521 32-51 131 92 128-91 34 51-18 80-61 32-84-39-85 39-59-33Z"/>
+<path fill="#fff" d="m475 519 94 62-50 16-31-16Zm257 0-13 62-34 16-50-16Z"/>
+</g></svg></template>
+<script id="snapshot" type="application/json">{"source":"file","rows":[]}</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat();
+const snapshot=JSON.parse(el('snapshot').textContent);
+let rows=snapshot.rows;
+let sourceName=({local:'Local snapshot',example:'Example workspace · measured CLI runs',file:'Open your local stats.jsonl to view recorded runs'})[snapshot.source];
+document.querySelectorAll('.icon').forEach(node=>node.append(el('mark').content.cloneNode(true)));
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function add(map,key,row){
+    if(!map.has(key))map.set(key,{before:0,after:0,runs:0});
+    const bucket=map.get(key);
+    for(const field of ['before','after','runs'])bucket[field]+=row[field];
+}
+function render(){
+    const range=Number(el('range').value);
+    const start=new Date();start.setUTCDate(start.getUTCDate()-range+1);
+    const since=start.toISOString().slice(0,10),today=new Date().toISOString().slice(0,10);
+    const selected=rows.filter(r=>!range||(r.day>=since && r.day<=today));
+    const commands=new Map(),days=new Map();let before=0,after=0,runs=0;
+    for(const row of selected){add(commands,row.command,row);add(days,row.day,row);before+=row.before;after+=row.after;runs+=row.runs;}
+    el('source').textContent=sourceName;
+    el('saved').textContent=fmt.format(before-after);
+    el('ratio').textContent=before?((before-after)*100/before).toLocaleString(undefined,{maximumFractionDigits:1})+'%':'—';
+    el('volumes').textContent=fmt.format(before)+' original → '+fmt.format(after)+' filtered';
+    el('runs').textContent=fmt.format(runs);
+    el('commandcount').textContent=fmt.format(commands.size)+' distinct command'+(commands.size===1?'':'s');
+    const sorted=[...commands].sort((a,b)=>b[1].before-a[1].before||a[0].localeCompare(b[0]));
+    let max=1;for(const [,r] of sorted)max=Math.max(max,r.before,r.after);
+    const plot=el('plot');plot.replaceChildren();
+    for(const [name,r] of sorted){
+        const line=node('div',undefined,'plotrow');line.append(node('span',name,'cmd'));
+        const tracks=node('div',undefined,'tracks');
+        for(const [cls,label,val] of [['input','Original',r.before],['output','Filtered',r.after]]){
+            const track=node('div',undefined,'track'),bar=node('div',undefined,'bar '+cls);
+            bar.style.width=(val/max*72)+'%';if(val)bar.style.minWidth='2px';
+            track.setAttribute('aria-label',label+' '+fmt.format(val)+' tokens');track.append(bar,node('span',fmt.format(val),'number'));tracks.append(track);
+        }line.append(tracks);plot.append(line);
+    }
+    if(!sorted.length)plot.append(node('p',rows.length?'No recorded runs in this period. Choose All time to see your history.':'No runs recorded yet. Follow the first-run guide or open a stats.jsonl file.','empty'));
+    el('days').replaceChildren();
+    for(const [day,r] of [...days].sort((a,b)=>b[0].localeCompare(a[0]))){
+        const tr=node('tr');for(const value of [day,r.runs,r.before,r.after,r.before-r.after])tr.append(node('td',typeof value==='number'?fmt.format(value):value));
+        if(r.before>r.after)tr.lastChild.className='positive';el('days').append(tr);
+    }el('nodays').hidden=days.size>0;
+}
+async function importLog(file){
+    const groups=new Map();let lineNo=0,tail='';
+    function readLine(line){
+        lineNo++;if(!line.trim())return;
+        let r;try{r=JSON.parse(line);}catch{throw Error('Invalid JSON on line '+lineNo+'.');}
+        if(!r||typeof r.command!=='string'||typeof r.timestamp!=='string'||!Number.isFinite(Date.parse(r.timestamp))||!['before','after'].every(k=>Number.isSafeInteger(r[k]) && r[k]>=0))throw Error('Invalid rustycli stats record on line '+lineNo+'.');
+        const day=new Date(r.timestamp).toISOString().slice(0,10);
+        const key=JSON.stringify([day,r.command]);add(groups,key,{...r,runs:1});
+    }
+    const reader=file.stream().getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+    try{while(true){const chunk=await reader.read();if(chunk.done)break;
+        const lines=(tail+decoder.decode(chunk.value,{stream:true})).split('\n');tail=lines.pop();for(const line of lines)readLine(line);
+    }readLine(tail+decoder.decode());}finally{await reader.cancel();}
+    return [...groups].map(([key,r])=>{const [day,command]=JSON.parse(key);return {day,command,...r};});
+}
+el('choose').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    el('choose').disabled=true;
+    try{rows=await importLog(file);sourceName='Opened file · '+file.name;el('range').value='0';el('error').hidden=true;render();}
+    catch(err){el('error').textContent='Could not read '+file.name+'. '+err.message;el('error').hidden=false;}
+    finally{el('choose').disabled=false;e.target.value='';}
+};
+el('range').onchange=render;
+const release='https://github.com/lenluarun/rust/releases/latest';
+function guide(){
+    const win=el('os').value==='windows',exe=win?'.\\rustycli.exe':'./rustycli';
+    const a=node('a',win?'Download the Windows x64 ZIP':'Download the archive for your OS');a.href=win?release+'/download/rustycli-x86_64-pc-windows-msvc.zip':release;
+    el('download').replaceChildren(a,document.createTextNode(win?'. Choose Extract All. Open the extracted folder, right-click its background, and choose Open in Terminal.':'. Extract it and open a terminal in that directory.'));
+    el('quickcmd').textContent=exe+' --version\n'+exe+' run --stats -- '+exe+' --help';
+    el('opencmd').textContent=exe+' dashboard';
+    el('refreshhint').textContent=win?'You can also double-click Open dashboard.cmd in the new Windows ZIP. Reopen it after more runs to refresh the snapshot.':'Run the dashboard command again after recording more commands to refresh the snapshot.';
+}
+el('os').value=/Mac|Linux/.test(navigator.platform)&&snapshot.source!=='example'?'unix':'windows';
+el('os').onchange=guide;guide();
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>el('guide').showModal());
+el('close').onclick=()=>el('guide').close();
+if(snapshot.path)el('logpath').textContent='Local stats log · '+snapshot.path;
+render();
+</script></body></html>
