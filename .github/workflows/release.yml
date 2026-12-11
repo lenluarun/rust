@@ -2,6 +2,14 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 permissions:
   contents: read
 jobs:
@@ -19,7 +27,12 @@ jobs:
             target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Validate version tag
+        shell: bash
+        run: '[[ "$RELEASE_TAG" == v* ]] && git check-ref-format "refs/tags/$RELEASE_TAG"'
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -45,6 +58,19 @@ jobs:
         with:
           path: archives
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" archives/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - name: Publish release archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! existing=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); then
+            gh release create "$RELEASE_TAG" archives/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+            exit 0
+          fi
+
+          for archive in archives/*; do
+            if ! grep -Fxq -- "${archive##*/}" <<< "$existing"; then
+              gh release upload "$RELEASE_TAG" "$archive" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
         env:
           GH_TOKEN: ${{ github.token }}
